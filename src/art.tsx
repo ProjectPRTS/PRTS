@@ -77,9 +77,26 @@ export function Terrain() {
         c.fillRect(0, 0, w, h);
       }
     }
+    let lastW = innerWidth,
+      lastH = innerHeight,
+      raf = 0;
+    function onResize() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        // Игнорируем небольшие изменения высоты (адресная строка на мобильных),
+        // иначе фон перерисовывается и «прыгает».
+        if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 160) return;
+        lastW = innerWidth;
+        lastH = innerHeight;
+        draw();
+      });
+    }
     draw();
-    window.addEventListener("resize", draw);
-    return () => window.removeEventListener("resize", draw);
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
   return <canvas className="terrain" ref={ref} />;
 }
